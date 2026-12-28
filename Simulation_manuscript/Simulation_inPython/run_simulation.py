@@ -12,7 +12,7 @@ from lib.photon_population import PhotonPopulation
 from lib.misc import get_resource_path
 
 IDEAL_POPULATION_PEAK = 1000000
-IDEAL_POPULATION_CHANNELS = 512
+IDEAL_POPULATION_CHANNELS = 252
 IDEAL_POPULATION_TIME_RANGE = 25
 
 def parse_input():
@@ -120,7 +120,7 @@ def main():
         sampled_population.calc_empirical_lifetime())
       fitted_tau, population_fractions = \
         sampled_population.calc_fitted_lifetime( \
-          2, fixed_variables = {'p1_tau': 2.14, 'p2_tau':0.69},
+          2, fixed_variables = {'p1_tau': 2.14, 'p2_tau':0.69}, # Change the fixed values to computed from manifest recordings 
           verbose = args.verbose_output)
       fitting_results.append(population_fractions)
       fitted_taus.append(fitted_tau)

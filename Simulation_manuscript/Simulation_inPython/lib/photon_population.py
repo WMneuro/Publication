@@ -25,9 +25,9 @@ from lmfit import Model
 DEFAULT_AF_COUNTS = 20000
 DEFAULT_AFTERPULSE_RATIO = 0.01
 
-INITIAL_Y0 = 13.8845*256
-INITIAL_SHG = 36.7354
-NUM_CHANNELS_LIFETIME_CALCULATIONS = 256
+INITIAL_Y0 = 13.8845*256 # Change to inital y0*125
+INITIAL_SHG = 36.7354 # Change?
+NUM_CHANNELS_LIFETIME_CALCULATIONS = 125
 
 class PhotonPopulation():
   """
@@ -80,7 +80,10 @@ class PhotonPopulation():
   def calc_population_counts(self):
     """Build photon population based on time channel centers"""
     # Calculate counts/time channel
-    arr, _ = np.histogram(self.photon_distribution, bins = self.time_channel_edges)
+    # Calculate the index of each photon in the time channels
+    bin_width = self.time_range / self.num_channels
+    index = np.round(np.array(self.photon_distribution) / bin_width).astype(int)
+    arr = np.bincount(index % self.num_channels, minlength=self.num_channels)
     self.counts_per_channel_ideal = pd.DataFrame({'time_channel': self.time_channels, 'counts': list(arr)})
 
     if self.num_channels_lifetime_calculations == self.num_channels:
