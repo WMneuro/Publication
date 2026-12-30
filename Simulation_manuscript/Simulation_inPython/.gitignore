@@ -2,3 +2,5 @@ venv/
 output/
 irf_125.mat
 autofluorescence_125.mat
+bg_noise_125.mat" 
+sensor_parameters.json

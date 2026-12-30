@@ -124,7 +124,7 @@ def main():
         sampled_population.calc_empirical_lifetime())
       fitted_tau, population_fractions = \
         sampled_population.calc_fitted_lifetime( \
-          2, fixed_variables = {'p1_tau': 2.14, 'p2_tau':0.69}, # Change the fixed values to computed from manifest recordings 
+          2, fixed_variables = {'p1_tau': 2.14, 'p2_tau':0.69}, # Change the fixed values to computed from sensor manifest recordings 
           verbose = args.verbose_output)
       fitting_results.append(population_fractions)
       fitted_taus.append(fitted_tau)

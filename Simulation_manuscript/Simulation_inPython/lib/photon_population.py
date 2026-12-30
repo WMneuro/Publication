@@ -25,7 +25,7 @@ from lmfit import Model
 DEFAULT_AF_COUNTS = 20000
 DEFAULT_AFTERPULSE_RATIO = 0.01
 
-INITIAL_Y0 = 13.8845*256 # Change to inital y0*125
+INITIAL_Y0 = 13.8845*256 # Change to inital y0 only
 INITIAL_SHG = 36.7354 # This will be ignored by changing ln 217
 NUM_CHANNELS_LIFETIME_CALCULATIONS = 125
 
