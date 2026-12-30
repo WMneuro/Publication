@@ -80,9 +80,7 @@ def summarize_simulation(fitted_tau, fitting_results, empirical_lifetimes, histo
 def main():
   # Read inputs
   args = parse_input()
-  
-  random.seed(0) # Set random seed for reproducibility
-  np.random.seed(0)
+
   simulation_parameters = read_input_json(args.simulation_parameters)
 
   # Generate output destination
