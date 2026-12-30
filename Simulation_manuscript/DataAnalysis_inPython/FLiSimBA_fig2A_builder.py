@@ -244,7 +244,7 @@ def plot(df, out_dir):
             im = ax.imshow(np.ma.masked_invalid(grids[cond]), origin="lower", aspect="auto",
                            cmap=CMAP, vmin=vmin, vmax=vmax, interpolation="nearest")
             xt = np.arange(0, len(p1s), max(1, len(p1s) // 4))
-            ax.set_xticks(xt, [f"{p1s[k]:.2f}" for k in xt], rotation=45)
+            ax.set_xticks(xt, [f"{p1s[k]:g}" for k in xt], rotation=45)
             yt = np.arange(0, len(counts), max(1, len(counts) // 4))
             ax.set_yticks(yt, [_counts_label(counts[k]) for k in yt])
             ax.set_xlabel("Simulated $P_1$")
