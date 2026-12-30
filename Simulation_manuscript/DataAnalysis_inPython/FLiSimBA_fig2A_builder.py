@@ -45,7 +45,7 @@ FIT_TAUS = (2.14, 0.69) # update to new values! # Fixed taus for the fit (same a
  # Fitted P1 = fraction of the long tau.
 
 WINDOW_NS = (1.8, 11.5) # t0 - .3, t0 + 8.0  # Figure 2 window (ns), for both the fit and the empirical lifetime.
-
+# END CONFIG
 CMAP = "viridis"
 
 CONDITIONS = ["sensor_only", "sensor_autoF", "final"]
