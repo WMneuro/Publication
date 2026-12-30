@@ -3,6 +3,7 @@ import shutil
 import os
 import datetime
 import argparse
+import random
 import json
 import numpy as np
 import pandas as pd
@@ -12,7 +13,7 @@ from lib.photon_population import PhotonPopulation
 from lib.misc import get_resource_path
 
 IDEAL_POPULATION_PEAK = 1000000
-IDEAL_POPULATION_CHANNELS = 252
+IDEAL_POPULATION_CHANNELS = 250
 IDEAL_POPULATION_TIME_RANGE = 25
 
 def parse_input():
@@ -79,6 +80,9 @@ def summarize_simulation(fitted_tau, fitting_results, empirical_lifetimes, histo
 def main():
   # Read inputs
   args = parse_input()
+  
+  random.seed(0) # Set random seed for reproducibility
+  np.random.seed(0)
   simulation_parameters = read_input_json(args.simulation_parameters)
 
   # Generate output destination

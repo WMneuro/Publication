@@ -77,6 +77,18 @@ class PhotonPopulation():
     if self.simulation_parameters['autofluorescence_counts'] > 0:
       self.add_AF(autofluorescence_path)
 
+
+    # Add the photon noise left after _BG00n subtraction
+    if self.simulation_parameters.get('bg_noise_path'):
+      self.add_bg_noise()
+
+  def add_bg_noise(self):
+    """Add _BG00n photons, then subtract their average, so only their noise is left"""
+    bg = scipy.io.loadmat(self.simulation_parameters['bg_noise_path'])['bg'][0]
+    bg = bg * self.simulation_parameters.get('samples_per_histogram', 1)
+    self.counts_per_channel['counts'] = \
+        self.counts_per_channel['counts'] + np.random.poisson(bg) - bg
+    
   def calc_population_counts(self):
     """Build photon population based on time channel centers"""
     # Calculate counts/time channel
@@ -122,7 +134,7 @@ class PhotonPopulation():
       self.photon_distribution.extend(rand_photons)
       self.calc_population_counts()
 
-  def add_dark_counts(self, range = (0.95, 1.05)):
+  def add_dark_counts(self, range = (.95, 1.05)): # +/- 5% variation kept. Subject to change bassed on future data.
     """Add dark counts"""
     photon_multiplier = random.uniform(range[0], range[1])
     photon_num = round(self.simulation_parameters['background_distribution']*photon_multiplier)
@@ -199,7 +211,7 @@ class PhotonPopulation():
       fixed: Dictionary of fixed values, can fix tau or population based on which exponential term
               Eg. p1_tau or p1_amp. Can also fix constant term key = 'y0'
     """
-    wWeights=np.array([1/np.sqrt(count) if count>0 else 1 for count in self.counts_per_channel['counts']])
+    wWeights=np.array([1/np.sqrt(max(count, 1)) if count>0 else 1 for count in self.counts_per_channel['counts']])
 
     # Assign the model for fitting
     mod = None

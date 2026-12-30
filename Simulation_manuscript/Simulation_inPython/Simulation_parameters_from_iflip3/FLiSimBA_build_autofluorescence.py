@@ -1,55 +1,72 @@
 """Build the autofluorescence .mat file for FLiSimBA from the sham recordings.
 
 Uses the same manifest and settings as FLiSimBA_param_finder.py. For each sham
-it sums the raw .iFLiP3 histogram and removes the flat background, then averages
-sessions within each mouse and mice together. Raw and processed files are both needed.
+it takes the decay with the _BG00n light already subtracted, removes the flat
+background that is left, then averages sessions within each mouse and mice together.
+Only the processed files are needed.
 """
 
 import matplotlib.pyplot as plt
 import numpy as np
-from iflip3 import read_iflip3
+from iflip3 import fit_target
 from lutaslab_photometry.lifetime_workflows import (
     load_processed_lifetime_session, read_lifetime_manifest)
-from lutaslab_photometry.lifetime_workflows import _iflip3_paths as iflip3_paths
 from lutaslab_photometry.session_manifest import filter_manifest_sessions
 from scipy.io import savemat
 
 # Keep these the same as in FLiSimBA_param_finder.py
-MANIFEST = r""
+MANIFEST = r""   # the sham manifest (SHAM_MANIFEST in param_finder)
 DATA_ROOT = r"Z:\Photometry"
 SHAM = {"group": "Sham", "condition": "Baseline"}
 AFTERPULSE = 0.03
 
-N_BINS = 126
-OUTPUT = "autofluorescence_126.mat"
-PLOT = "autofluorescence_126.png"
+RAW_BINS = 126   # bins in the .iFLiP3 files
+N_BINS = 125     # bins in one 12.5 ns laser period (80 MHz)
+OUTPUT = "autofluorescence_125.mat"
+PLOT = "autofluorescence_125.png"
 
 
-def flat_fraction(row):
-    """Share of a sham's photons that are flat background (same math as param_finder)."""
-    session, _ = load_processed_lifetime_session("iflip3", row, DATA_ROOT)
-    lo, hi = session.metadata["lifetime_fit"]["fit_window_ns"]
-    fit_bins = round((hi - lo) / 0.1)
-    total = np.nanmean(session.continuous["raw_intensity"].values)
-    flat = np.nanmean(
-        session.continuous["fitted_flat_background_counts_afterpulse_only"].values)
-    y0 = flat / fit_bins + AFTERPULSE * total / N_BINS
-    return y0 * N_BINS / total
+def background_free(row, session):
+    """Photons per sample without the _BG00n light, and the flat photons per bin left over.
+
+    The processed file already stores the decay after the BG00n and
+    afterpulse subtraction, so the raw files are not needed.
+    """
+    fit, qc = session.metadata["lifetime_fit"], session.metadata["lifetime_fit_qc"]
+    raw = session.continuous["raw_intensity"].values
+    decay = np.array(qc["full_aggregate_decay"])
+    total = decay.sum() / raw.size / (1 - AFTERPULSE)   # adds the afterpulse back
+    removed = raw.mean() - total
+    if removed < 0.001 * raw.mean():
+        raise ValueError(f"{row['mouse']} {row['date']} run {row['run']}: no _BG00n file was "
+                         "subtracted. Fill in background_path and preprocess again.")
+    # Fit the flat part on the whole recording, which is steadier than per sample
+    window = np.array(qc["aggregate_decay"])
+    target = fit_target(
+        np.array(qc["lifetime_time_ns"]), window[:, None], lifetimes=fit["lifetimes_ns"],
+        t0=fit["t0_ns"], irf_sigma=fit["irf_sigma_ns"], pulse_interval=12.5,
+        fit_background=True, weighting="none" if (window < 0).any() else "poisson")
+    flat = target.fitted_background_counts[0] / window.size / raw.size
+    return total, removed, flat, decay / raw.size
 
 
 def autofluorescence_shape(row):
     """Return the time axis and the background-free sham histogram, summing to 1."""
-    recording = read_iflip3(iflip3_paths(row, DATA_ROOT)["source_path"])
-    counts = recording.data[:, :, 0].sum(axis=1).astype(float)
-    if counts.size != N_BINS:
-        raise ValueError(f"{recording.path} has {counts.size} bins, expected {N_BINS}")
-    flat = flat_fraction(row)
-    print(f"{row['mouse']} {row['date']} run {row['run']}: {counts.sum():.0f} photons, "
-          f"{flat:.0%} flat background, peak at {recording.lifetime_time[counts.argmax()]:.1f} ns")
-    if flat >= 1:
-        raise ValueError(f"{recording.path}: the flat background is larger than the signal")
-    shape = counts - flat * counts.sum() / N_BINS
-    return recording.lifetime_time, shape / shape.sum()
+    session, _ = load_processed_lifetime_session("iflip3", row, DATA_ROOT)
+    total, removed, flat, counts = background_free(row, session)
+    if counts.size != RAW_BINS:
+        raise ValueError(f"{row['mouse']} has {counts.size} bins, expected {RAW_BINS}")
+    time = np.array(session.metadata["lifetime_fit_qc"]["full_lifetime_time_ns"])
+    # The last bin starts at 12.5 ns, which is time 0 of the next laser pulse
+    print(f"Last bin: {counts[-1]:.1f} photons per sample, bin before it: {counts[-2]:.1f}")
+    counts[0] += counts[-1]
+    shape = counts[:N_BINS] - flat
+    print(f"{row['mouse']} {row['date']} run {row['run']}: {total:.0f} photons per sample "
+          f"after removing {removed:.0f} with _BG00n, {flat * N_BINS / total:.0%} flat "
+          f"background, peak at {time[shape.argmax()]:.1f} ns")
+    if shape.sum() <= 0:
+        raise ValueError(f"{row['mouse']}: the background is larger than the signal")
+    return time[:N_BINS], shape / shape.sum()
 
 
 rows = filter_manifest_sessions(read_lifetime_manifest("iflip3", MANIFEST), **SHAM)
@@ -61,13 +78,13 @@ for row in rows:
 mouse_shapes = {mouse: np.mean(shapes, axis=0) for mouse, shapes in by_mouse.items()}
 average = np.mean(list(mouse_shapes.values()), axis=0)
 
-# the simulation needs values >= 0
+# Noise leaves some bins just below zero, and the simulation needs values >= 0
 negative = abs(average[average < 0].sum())
 average = np.clip(average, 0, None)
 average /= average.sum()
 print(f"Set {negative:.2%} of the signal to zero (negative bins)")
 
-# "Autofluroescence" is misspelled on purpose
+# "Autofluroescence" is misspelled on purpose: FLiSimBA looks for this exact name
 savemat(OUTPUT, {"Autofluroescence_distribution": average.reshape(1, N_BINS)})
 print(f"Saved {OUTPUT} from {len(rows)} sessions, {len(by_mouse)} mice")
 
@@ -76,7 +93,7 @@ for mouse, shape in mouse_shapes.items():
 plt.plot(time, average, "k", lw=2, label="average (saved)")
 plt.xlabel("Time (ns)")
 plt.ylabel("Fraction of photons")
-plt.title("Sham autofluorescence, flat background removed")
+plt.title("Sham autofluorescence, _BG00n and flat background removed")
 plt.legend()
 plt.savefig(PLOT, dpi=150)
 print(f"Saved {PLOT}")
