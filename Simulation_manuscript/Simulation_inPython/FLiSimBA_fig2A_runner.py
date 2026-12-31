@@ -46,10 +46,10 @@ import pandas as pd
 
 # CONFIG
 SIM_DIR = Path(r"")
-PRF_PATH = "data/example_irf_125.mat"                  # -> your irf_125.mat
-AUTOF_PATH = "data/example_autofluorescence_125.mat"   # -> your autofluorescence_125.mat
-BASE_JSON = "data/flimda7_parameters.json"             # your full "final" parameters
-OUT_DIR = Path(r"C:\Users\meyer\FLiSimBA_Fig2A\runs")   # outside the git repo on purpose
+PRF_PATH = "data/example_irf_125.mat"                  # -> irf_125.mat
+AUTOF_PATH = "data/example_autofluorescence_125.mat"   # -> autofluorescence_125.mat
+BASE_JSON = "data/flimda7_parameters.json"             # parameters json
+OUT_DIR = Path(r"C:\Users\meyer\FLiSimBA_Fig2A\runs")   # outside the git repo on purpose. 
 
 # P1 (autofluorescence-corrected values, as they go in the JSON). PLACEHOLDERS.
 BASELINE_P1 = 0.70
@@ -59,7 +59,7 @@ P1_STEP = 0.01
 P1_LIMITS = (0.05, 0.95)   # grid is clipped to this range
 
 # Sensor photons per histogram (per 0.1 s window). CURRNETLY PLACEHOLDERS.
-PHOTON_LOW = 100_000       # ~ sham autoF per 0.1 s / 0.05
+PHOTON_LOW = 100_000       # 0.5 x lowest intensity sensor recording per 0.1 s 
 PHOTON_HIGH = 3_000_000    # ~ 1.5 x the brightest mouse per 0.1 s
 N_COUNTS = 12              # log-spaced between LOW and HIGH, rounded to 1000
 
