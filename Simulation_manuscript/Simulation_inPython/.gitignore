@@ -1,2 +1,8 @@
 venv/
 output/
+FLiSimBA_param_finder_output.txt
+autofluorescence_125.mat
+autofluorescence_125.png
+bg_noise_125.mat
+irf_125.mat
+FLiSimBA_build_autofluorescence_output.txt
