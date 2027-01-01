@@ -45,22 +45,22 @@ import numpy as np
 import pandas as pd
 
 # CONFIG
-SIM_DIR = Path(r"")
-PRF_PATH = "data/example_irf_125.mat"                  # -> irf_125.mat
-AUTOF_PATH = "data/example_autofluorescence_125.mat"   # -> autofluorescence_125.mat
-BASE_JSON = "data/flimda7_parameters.json"             # parameters json
-OUT_DIR = Path(r"C:\Users\meyer\FLiSimBA_Fig2A\runs")   # outside the git repo on purpose. 
+SIM_DIR = Path(r"C:\Users\meyerwh\FLiSimBA\Simulation_manuscript\Simulation_inPython")
+PRF_PATH = "C:\Users\meyerwh\FLiSimBA\Simulation_manuscript\Simulation_inPython\data\irf_125.mat"                  # -> irf_125.mat
+AUTOF_PATH = "C:\Users\meyerwh\FLiSimBA\Simulation_manuscript\Simulation_inPython\data\autofluorescence_125.mat"   # -> autofluorescence_125.mat
+BASE_JSON = "C:\Users\meyerwh\FLiSimBA\Simulation_manuscript\Simulation_inPython\data\flimda7_parameters.json"             # parameters json
+OUT_DIR = Path(r"C:\Users\meyer\FLiSimBA_Fig2\runs")   # outside the git repo on purpose. 
 
 # P1 (autofluorescence-corrected values, as they go in the JSON). PLACEHOLDERS.
-BASELINE_P1 = 0.70
-MAX_P1 = 0.80          # pharmacology maximum
+BASELINE_P1 = 0.317750209 # Average of P1 baselines from pharmacology recordings
+MAX_P1 = 0.317750209 + (0.427662022 - 0.317750209)          # baseline P1 + (P1 peak - P1 pre-pharma baseline)
 P1_MARGIN = 0.10       # grid runs from baseline - margin to max + margin
 P1_STEP = 0.01
 P1_LIMITS = (0.05, 0.95)   # grid is clipped to this range
 
 # Sensor photons per histogram (per 0.1 s window). CURRNETLY PLACEHOLDERS.
-PHOTON_LOW = 100_000       # 0.5 x lowest intensity sensor recording per 0.1 s 
-PHOTON_HIGH = 3_000_000    # ~ 1.5 x the brightest mouse per 0.1 s
+PHOTON_LOW = 147_915       # 0.5 x lowest intensity sensor recording per 0.1 s Rounded to the nearest photon.
+PHOTON_HIGH = 1_123_955    # ~ 1.5 x the brightest mouse per 0.1 s. rounded to the nearest photon.
 N_COUNTS = 12              # log-spaced between LOW and HIGH, rounded to 1000
 
 N_REPEATS = 400

@@ -1,9 +1,9 @@
 {
-  "sensor_parameters": [{"tau": 2.14, "population": 0.5854},
-                        {"tau": 0.69, "population": 0.4146}],
-  "sensor_counts": 652126, "autofluorescence_counts": 4560,
+  "sensor_parameters": [{"tau": 1.7513, "population": 0.1863},
+                        {"tau": 0.4997, "population": 0.8137}],
+  "sensor_counts": 317484, "autofluorescence_counts": 41105,
   "afterpulse_ratio": 0.03,
-  "background_distribution": 3484,
+  "background_distribution": 6550,
   "bg_noise_path": "data/bg_noise_125.mat",
 "samples_per_histogram": 1
 }
